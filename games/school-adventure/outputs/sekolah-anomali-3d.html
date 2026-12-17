@@ -19,6 +19,10 @@ h1{letter-spacing:-.04em}p{color:#b0beb7}.eyebrow{color:#c79379}.badge{border:1p
 #atmosphere:after{content:'';position:absolute;inset:0;opacity:.055;background:repeating-linear-gradient(0deg,#fff 0px,#fff 1px,transparent 1px,transparent 4px)}
 #missionTag{position:fixed;left:18px;bottom:72px;color:#a7b29c;font:11px monospace;letter-spacing:.12em;z-index:3;pointer-events:none}
 #mapBox #flashButton{width:100%;font-size:11px;padding:7px;margin-top:6px}
+
+/* Panel interaksi: warna tenang dengan kontras teks yang jelas. */
+#prompt{color:#f3f5ec!important;background:#172522f5!important;border:1px solid #b1d69b!important;box-shadow:0 5px 22px #0007;text-shadow:0 1px 1px #0008;font-weight:700}
+#bottom{color:#e8eee4!important;background:#172522ed!important;border:1px solid #a8b99a66}
 </style>
 </head>
 <body>
@@ -49,56 +53,73 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Mat
 function time(s){s=Math.floor(s);return(s>=3600?String(Math.floor(s/3600)).padStart(2,'0')+':':'')+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 function floor(){return Math.max(0,Math.min(3,Math.floor((player.y+.10)/FH)))}
 function showToast(text){$('toast').textContent=text;$('toast').classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),3500)}
-// Bank soal berupa Array of Objects; 184 soal bawaan berbeda.
+// Bank soal bawaan: 63 soal kosakata bahasa Inggris sesuai daftar pengajar.
 function makeBank(){
- const a=[],add=(q,answer,distractors,hint,meaning='')=>a.push({q,answer:String(answer),distractors:distractors.map(String),hint,meaning});
- const vocabulary=[
- ['book','buku','meja','pintu','kursi'],['teacher','guru','dokter','pilot','petani'],['student','siswa','penjual','penjaga','pelatih'],['library','perpustakaan','kantin','lapangan','kantor'],['window','jendela','atap','lantai','tangga'],['chair','kursi','lemari','tas','papan'],['water','air','api','tanah','angin'],['sun','matahari','bulan','bintang','awan'],['moon','bulan','bumi','hujan','angin'],['tree','pohon','rumput','batu','sungai'],['bird','burung','ikan','kucing','kuda'],['school','sekolah','pasar','rumah','rumah sakit'],['morning','pagi','siang','malam','sore'],['happy','senang','sedih','marah','takut'],['clean','bersih','kotor','gelap','berisik'],['red','merah','biru','hijau','kuning'],['blue','biru','merah','putih','hitam'],['green','hijau','ungu','jingga','cokelat'],['read','membaca','menulis','berlari','makan'],['write','menulis','membaca','melompat','tidur'],['listen','mendengarkan','berbicara','melihat','berjalan'],['help','membantu','menolak','merusak','menyimpan'],['friend','teman','musuh','pemimpin','orang asing'],['family','keluarga','kelas','rombongan','tetangga']];
- vocabulary.forEach(r=>add('Apa arti kata "'+r[0]+'"?',r[1],r.slice(2),'Ingat kosakata bahasa Inggris sehari-hari.',r[0]+' = '+r[1]));
- [
- ['Planet tempat manusia tinggal adalah…','Bumi',['Mars','Venus','Jupiter'],'Planet biru dengan banyak air cair.'],
- ['Pusat tata surya adalah…','Matahari',['Bumi','Bulan','Mars'],'Bintang yang menghasilkan cahaya sendiri.'],
- ['Organ pemompa darah adalah…','Jantung',['Otak','Usus','Lambung'],'Denyutnya terasa di dada.'],
- ['Organ utama pernapasan manusia adalah…','Paru-paru',['Hati','Ginjal','Lambung'],'Tempat pertukaran gas pernapasan.'],
- ['Tumbuhan membuat makanan melalui…','Fotosintesis',['Erosi','Kondensasi','Evaporasi'],'Proses yang menggunakan energi cahaya.'],
- ['Air membeku pada tekanan normal pada suhu…','0°C',['25°C','50°C','100°C'],'Nol dalam skala Celsius.'],
- ['Air mendidih pada tekanan 1 atmosfer pada suhu…','100°C',['0°C','25°C','50°C'],'Tiga digit pada skala Celsius.'],
- ['Gas yang dibutuhkan manusia untuk bernapas adalah…','Oksigen',['Helium','Neon','Hidrogen'],'Lambang unsurnya O.'],
- ['Air cair menjadi uap disebut…','Penguapan',['Pembekuan','Pencairan','Pengendapan'],'Terjadi ketika pakaian basah mengering.'],
- ['Bagian tumbuhan penyerap air adalah…','Akar',['Buah','Bunga','Daun'],'Biasanya di bawah tanah.'],
- ['Hewan pemakan tumbuhan disebut…','Herbivora',['Karnivora','Omnivora','Insektivora'],'Sapi termasuk kelompok ini.'],
- ['Benda yang ditarik magnet adalah…','Paku besi',['Kertas','Kaca','Kayu'],'Pilih bahan feromagnetik.'],
- ['Energi benda bergerak disebut…','Energi kinetik',['Energi kimia','Energi nuklir','Energi potensial elastis'],'Berkaitan dengan gerakan.'],
- ['Satuan panjang SI adalah…','Meter',['Liter','Kilogram','Sekon'],'Besaran yang diukur dengan penggaris.'],
- ['Satuan massa SI adalah…','Kilogram',['Meter','Sekon','Kelvin'],'Besaran yang diukur dengan neraca.'],
- ['Satu jam sama dengan…','60 menit',['30 menit','90 menit','100 menit'],'Sama dengan 3.600 detik.'],
- ['Satu meter sama dengan…','100 sentimeter',['10 sentimeter','60 sentimeter','1.000 sentimeter'],'Senti berarti seperseratus.'],
- ['Segitiga mempunyai berapa sisi?','3',['4','5','6'],'Namanya memuat kata tiga.'],
- ['Jumlah sudut dalam segitiga datar adalah…','180°',['90°','270°','360°'],'Sama dengan sudut lurus.'],
- ['Bangun bersisi empat sama panjang dan bersudut siku-siku adalah…','Persegi',['Lingkaran','Segitiga','Trapesium'],'Keempat sisinya sama panjang.'],
- ['Pancasila memiliki berapa sila?','5',['3','4','6'],'Panca artinya lima.'],
- ['Lambang negara Indonesia adalah…','Garuda Pancasila',['Komodo','Harimau','Elang laut'],'Burung yang membawa perisai Pancasila.'],
- ['Warna bendera Indonesia adalah…','Merah dan putih',['Biru dan putih','Hijau dan putih','Merah dan kuning'],'Merah berada di bagian atas.'],
- ['Hari Kemerdekaan Indonesia diperingati pada…','17 Agustus',['1 Juni','28 Oktober','10 November'],'Bulan kedelapan.'],
- ['Arti Bhinneka Tunggal Ika adalah…','Berbeda-beda tetapi tetap satu',['Hemat pangkal kaya','Ilmu adalah kekuatan','Bersatu untuk berperang'],'Persatuan dalam keberagaman.'],
- ['Saat teman berbeda pendapat, sebaiknya…','Mendengarkan dan menghargai',['Mengejek','Memaksa','Mengancam'],'Utamakan saling menghormati.'],
- ['Sampah sebaiknya dibuang…','Di tempat sampah',['Di sungai','Di lantai','Di selokan'],'Jaga lingkungan tetap bersih.'],
- ['Barang teman yang ditemukan sebaiknya…','Dikembalikan',['Dijual','Disembunyikan','Dibuang'],'Tunjukkan kejujuran.'],
- ['Lawan kata panas adalah…','Dingin',['Hangat','Terang','Kering'],'Suhu lebih rendah.'],
- ['Sinonim cerdas adalah…','Pintar',['Lelah','Kasar','Lambat'],'Mudah memahami pelajaran.'],
- ['Kalimat tanya diakhiri tanda…','?',['.',',','!'],'Tanda untuk bertanya.'],
- ['Awal kalimat memakai…','Huruf kapital',['Huruf kecil','Angka','Tanda kurung'],'Disebut huruf besar.'],
- ['Kumpulan kalimat dengan satu gagasan utama adalah…','Paragraf',['Huruf','Suku kata','Judul'],'Satu bagian tulisan.'],
- ['Alat pengukur suhu adalah…','Termometer',['Penggaris','Neraca','Kompas'],'Menunjukkan derajat Celsius.'],
- ['Alat penunjuk arah mata angin adalah…','Kompas',['Termometer','Neraca','Jam pasir'],'Jarumnya mengikuti medan magnet Bumi.'],
- ['Arah berlawanan dengan utara adalah…','Selatan',['Timur','Barat','Timur laut'],'Pasangan utara pada kompas.'],
- ['Satu minggu terdiri dari…','7 hari',['5 hari','6 hari','8 hari'],'Dari Senin sampai Minggu.'],
- ['Satu tahun biasa terdiri dari…','365 hari',['360 hari','366 hari','300 hari'],'Bukan tahun kabisat.'],
- ['Bagian tubuh untuk melihat adalah…','Mata',['Telinga','Hidung','Lidah'],'Indra penglihatan.'],
- ['Bagian tubuh untuk mendengar adalah…','Telinga',['Mata','Lidah','Kulit'],'Indra pendengaran.']
- ].forEach(r=>add(...r));
- for(let x=2;x<=13;x++)for(let y=2;y<=6;y++){let n=x*y;add(x+' × '+y+' = …',n,[n+1,n-1,n+x],'Perkalian adalah penjumlahan berulang.');n=x+y;add(x+' + '+y+' = …',n,[n-1,n+1,n+3],'Jumlahkan kedua bilangan dengan teliti.')}
- return a;
+ return [
+  {q:'Apa bahasa Inggrisnya "merah"?',answer:'Red',distractors:['Blue', 'Green', 'Yellow'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa arti "blue"?',answer:'Biru',distractors:['Merah', 'Hijau', 'Kuning'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa bahasa Inggrisnya "kuning"?',answer:'Yellow',distractors:['Green', 'White', 'Black'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa arti "green"?',answer:'Hijau',distractors:['Merah', 'Biru', 'Putih'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa bahasa Inggrisnya "hitam"?',answer:'Black',distractors:['White', 'Brown', 'Pink'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa arti "white"?',answer:'Putih',distractors:['Hitam', 'Cokelat', 'Ungu'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa bahasa Inggrisnya "cokelat"?',answer:'Brown',distractors:['Black', 'Orange', 'Purple'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa arti "pink"?',answer:'Merah muda',distractors:['Merah', 'Kuning', 'Hijau'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa bahasa Inggrisnya "ungu"?',answer:'Purple',distractors:['Pink', 'Blue', 'Brown'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa arti "orange" dalam nama warna?',answer:'Jingga',distractors:['Kuning', 'Merah', 'Cokelat'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa bahasa Inggrisnya "kucing"?',answer:'Cat',distractors:['Dog', 'Bird', 'Fish'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa arti "dog"?',answer:'Anjing',distractors:['Kucing', 'Ayam', 'Bebek'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa bahasa Inggrisnya "burung"?',answer:'Bird',distractors:['Fish', 'Chicken', 'Duck'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa arti "fish"?',answer:'Ikan',distractors:['Burung', 'Kelinci', 'Kucing'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa bahasa Inggrisnya "kelinci"?',answer:'Rabbit',distractors:['Cat', 'Monkey', 'Horse'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa arti "elephant"?',answer:'Gajah',distractors:['Harimau', 'Singa', 'Kuda'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa bahasa Inggrisnya "sapi"?',answer:'Cow',distractors:['Goat', 'Horse', 'Sheep'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa arti "chicken"?',answer:'Ayam',distractors:['Bebek', 'Burung', 'Kelinci'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa bahasa Inggrisnya "monyet"?',answer:'Monkey',distractors:['Elephant', 'Lion', 'Tiger'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa arti "lion"?',answer:'Singa',distractors:['Harimau', 'Gajah', 'Monyet'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa bahasa Inggrisnya "selamat pagi"?',answer:'Good morning',distractors:['Good afternoon', 'Good evening', 'Good night'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa arti "good afternoon"?',answer:'Selamat siang',distractors:['Selamat pagi', 'Selamat malam', 'Selamat tidur'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa bahasa Inggrisnya "selamat malam" saat menyapa?',answer:'Good evening',distractors:['Good morning', 'Good afternoon', 'Good night'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa arti "good night" saat akan tidur?',answer:'Selamat tidur',distractors:['Selamat pagi', 'Selamat siang', 'Selamat datang'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa bahasa Inggrisnya "apa kabar"?',answer:'How are you?',distractors:['What is your name?', 'Where are you?', 'How old are you?'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa arti "I am fine"?',answer:'Saya baik-baik saja',distractors:['Saya lapar', 'Saya mengantuk', 'Saya sedih'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa bahasa Inggrisnya "terima kasih"?',answer:'Thank you',distractors:['Good morning', 'I am sorry', 'Goodbye'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa arti "goodbye"?',answer:'Selamat tinggal',distractors:['Selamat datang', 'Terima kasih', 'Selamat pagi'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa bahasa Inggrisnya "apel"?',answer:'Apple',distractors:['Banana', 'Mango', 'Orange'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa arti "banana"?',answer:'Pisang',distractors:['Apel', 'Mangga', 'Jeruk'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa bahasa Inggrisnya "mangga"?',answer:'Mango',distractors:['Apple', 'Grapes', 'Watermelon'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa arti "orange" dalam nama buah?',answer:'Jeruk',distractors:['Apel', 'Pisang', 'Pepaya'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa bahasa Inggrisnya "semangka"?',answer:'Watermelon',distractors:['Pineapple', 'Strawberry', 'Mango'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa arti "grapes"?',answer:'Anggur',distractors:['Mangga', 'Jeruk', 'Apel'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa bahasa Inggrisnya "nanas"?',answer:'Pineapple',distractors:['Watermelon', 'Banana', 'Papaya'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa arti "papaya"?',answer:'Pepaya',distractors:['Nanas', 'Semangka', 'Mangga'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa bahasa Inggrisnya "ayah"?',answer:'Father',distractors:['Mother', 'Brother', 'Sister'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa arti "mother"?',answer:'Ibu',distractors:['Ayah', 'Nenek', 'Kakak'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa bahasa Inggrisnya "saudara laki-laki"?',answer:'Brother',distractors:['Sister', 'Father', 'Grandfather'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa arti "sister"?',answer:'Saudara perempuan',distractors:['Saudara laki-laki', 'Ibu', 'Nenek'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa bahasa Inggrisnya "kakek"?',answer:'Grandfather',distractors:['Grandmother', 'Father', 'Brother'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa arti "grandmother"?',answer:'Nenek',distractors:['Kakek', 'Ibu', 'Ayah'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa bahasa Inggrisnya "keluarga"?',answer:'Family',distractors:['Friend', 'Teacher', 'Student'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa bahasa Inggrisnya "satu"?',answer:'One',distractors:['Two', 'Three', 'Four'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa arti "three"?',answer:'Tiga',distractors:['Dua', 'Empat', 'Lima'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa bahasa Inggrisnya "lima"?',answer:'Five',distractors:['Four', 'Six', 'Seven'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa arti "seven"?',answer:'Tujuh',distractors:['Enam', 'Delapan', 'Sembilan'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa bahasa Inggrisnya "sepuluh"?',answer:'Ten',distractors:['Nine', 'Eight', 'Seven'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa bahasa Inggrisnya "mata"?',answer:'Eyes',distractors:['Ears', 'Hands', 'Feet'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa arti "nose"?',answer:'Hidung',distractors:['Mulut', 'Mata', 'Telinga'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa bahasa Inggrisnya "mulut"?',answer:'Mouth',distractors:['Nose', 'Head', 'Hand'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa arti "ears"?',answer:'Telinga',distractors:['Mata', 'Tangan', 'Kaki'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa bahasa Inggrisnya "tangan"?',answer:'Hand',distractors:['Foot', 'Head', 'Nose'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa bahasa Inggrisnya "buku"?',answer:'Book',distractors:['Pencil', 'Ruler', 'Eraser'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa arti "pencil"?',answer:'Pensil',distractors:['Pulpen', 'Buku', 'Penggaris'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa bahasa Inggrisnya "penghapus"?',answer:'Eraser',distractors:['Ruler', 'Book', 'Pencil'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa arti "ruler"?',answer:'Penggaris',distractors:['Penghapus', 'Pensil', 'Buku'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa bahasa Inggrisnya "kursi"?',answer:'Chair',distractors:['Table', 'Door', 'Window'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa bahasa Inggrisnya "makan"?',answer:'Eat',distractors:['Drink', 'Sleep', 'Read'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa arti "drink"?',answer:'Minum',distractors:['Makan', 'Tidur', 'Berlari'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa bahasa Inggrisnya "tidur"?',answer:'Sleep',distractors:['Walk', 'Run', 'Write'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa arti "read"?',answer:'Membaca',distractors:['Menulis', 'Menggambar', 'Menyanyi'],hint:'Pilih jawaban yang paling tepat.',meaning:''},
+  {q:'Apa bahasa Inggrisnya "menulis"?',answer:'Write',distractors:['Read', 'Draw', 'Sing'],hint:'Pilih jawaban yang paling tepat.',meaning:''}
+ ];
 }
 const bank=makeBank();
 function parseBulk(text){const questions=[],errors=[],seen=new Set();text.split(/\r?\n/).forEach((line,i)=>{if(!line.trim())return;const p=line.split('|').map(s=>s.trim());if(p.length!==5||p.some(s=>!s)){errors.push('Baris '+(i+1)+': wajib tepat lima kolom terisi.');return}if(new Set(p.slice(1).map(s=>s.toLowerCase())).size!==4){errors.push('Baris '+(i+1)+': semua pilihan harus berbeda.');return}const id=p[0].toLowerCase();if(seen.has(id)){errors.push('Baris '+(i+1)+': pertanyaan duplikat.');return}seen.add(id);questions.push({q:p[0],answer:p[1],distractors:p.slice(2),hint:'Baca pertanyaan dan bandingkan keempat pilihan.',meaning:''})});return{questions,errors}}
